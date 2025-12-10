@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arbitrage Betting System - Find Free Arbitrage Opportunities</title>
+    <meta name="description"
+        content="Real-time arbitrage betting system for cryptocurrency and sports. Monitor 150+ bookmakers and exchanges for profitable arbitrage opportunities.">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="logo">
+                    <span class="logo-icon">🎯</span>
+                    Arbitrage Scanner
+                </h1>
+                <div class="header-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Opportunities</span>
+                        <span class="stat-value" id="totalOpportunities">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Status</span>
+                        <span class="status-indicator" id="wsStatus">
+                            <span class="status-dot"></span>
+                            <span class="status-text">Connecting...</span>
+                        </span>
+                    </div>
+                    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"
+                        title="Toggle light/dark mode">
+                        <span class="theme-icon" id="themeIcon">🌙</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <label for="minProfit">Min Profit %</label>
+                <input type="number" id="minProfit" value="0" step="0.1" min="0" max="10">
+            </div>
+            <div class="filter-group">
+                <label for="sortBy">Sort By</label>
+                <select id="sortBy">
+                    <option value="profit">Highest Profit</option>
+                    <option value="time">Newest</option>
+                </select>
+            </div>
+            <button class="refresh-btn" id="refreshBtn">
+                <span class="refresh-icon">🔄</span>
+                Refresh
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="crypto">
+                <span class="tab-icon">₿</span>
+                Crypto
+                <span class="tab-badge" id="cryptoCount">0</span>
+            </button>
+            <button class="tab" data-tab="sports">
+                <span class="tab-icon">⚽</span>
+                Sports
+                <span class="tab-badge" id="sportsCount">0</span>
+            </button>
+            <button class="tab" data-tab="all">
+                <span class="tab-icon">🌐</span>
+                All
+                <span class="tab-badge" id="allCount">0</span>
+            </button>
+            <button class="tab" data-tab="status">
+                <span class="tab-icon">⚙️</span>
+                Status
+            </button>
+        </div>
+
+        <!-- Tab Content -->
+        <div class="tab-content">
+            <!-- Crypto Tab -->
+            <div class="tab-panel active" id="crypto-panel">
+                <div class="opportunities-grid" id="cryptoOpportunities">
+                    <!-- Crypto opportunities will be inserted here -->
+                </div>
+                <div class="empty-state" id="cryptoEmpty">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No crypto arbitrage opportunities found</h3>
+                    <p>Scanning exchanges for price differences...</p>
+                </div>
+            </div>
+
+            <!-- Sports Tab -->
+            <div class="tab-panel" id="sports-panel">
+                <div class="opportunities-grid" id="sportsOpportunities">
+                    <!-- Sports opportunities will be inserted here -->
+                </div>
+                <div class="empty-state" id="sportsEmpty">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No sports arbitrage opportunities found</h3>
+                    <p>Monitoring bookmakers for favorable odds...</p>
+                </div>
+            </div>
+
+            <!-- All Tab -->
+            <div class="tab-panel" id="all-panel">
+                <div class="opportunities-grid" id="allOpportunities">
+                    <!-- All opportunities will be inserted here -->
+                </div>
+                <div class="empty-state" id="allEmpty">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No arbitrage opportunities found</h3>
+                    <p>Scanning all markets...</p>
+                </div>
+            </div>
+
+            <!-- Status Tab -->
+            <div class="tab-panel" id="status-panel">
+                <div class="status-grid">
+                    <!-- API Status Section -->
+                    <div class="status-card">
+                        <h3>🔌 API Connection Status</h3>
+                        <div class="status-list">
+                            <div class="status-item" id="status-crypto">
+                                <div class="status-indicator-dot"></div>
+                                <div class="status-info">
+                                    <span class="status-name">Crypto Data Feed</span>
+                                    <span class="status-message">Checking...</span>
+                                </div>
+                            </div>
+                            <div class="status-item" id="status-sports">
+                                <div class="status-indicator-dot"></div>
+                                <div class="status-info">
+                                    <span class="status-name">Sports Odds API</span>
+                                    <span class="status-message">Checking...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- API Errors Section -->
+                    <div class="status-card" id="api-errors-card">
+                        <h3>🚨 API Errors</h3>
+                        <div class="status-list" id="api-errors-list">
+                            <!-- Errors will be injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Configuration Section -->
+                    <div class="status-card">
+                        <h3>🔑 API Configuration</h3>
+                        <p class="config-desc">Update your API keys to enable more data sources. Keys are stored in
+                            memory.</p>
+
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label for="oddsApiKey">The Odds API Key (Sports)</label>
+                                <div class="input-group">
+                                    <input type="password" id="oddsApiKey" placeholder="Enter API Key">
+                                    <button class="save-btn" onclick="updateConfig('oddsApiKey')">Save</button>
+                                </div>
+                                <small>Get a free key at <a href="https://the-odds-api.com"
+                                        target="_blank">the-odds-api.com</a></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="apiSportsKey">API-Sports Key (Soccer)</label>
+                                <div class="input-group">
+                                    <input type="password" id="apiSportsKey" placeholder="Enter API Key">
+                                    <button class="save-btn" onclick="updateConfig('apiSportsKey')">Save</button>
+                                </div>
+                                <small>Get a free key at <a href="https://dashboard.api-football.com/register"
+                                        target="_blank">api-football.com</a></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pandaScoreApiKey">PandaScore Key (Esports)</label>
+                                <div class="input-group">
+                                    <input type="password" id="pandaScoreApiKey" placeholder="Enter API Key">
+                                    <button class="save-btn" onclick="updateConfig('pandaScoreApiKey')">Save</button>
+                                </div>
+                                <small>Get a free key at <a href="https://pandascore.co/"
+                                        target="_blank">pandascore.co</a></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="kalshiEmail">Kalshi Email (Prediction Markets)</label>
+                                <div class="input-group">
+                                    <input type="email" id="kalshiEmail" placeholder="email@example.com">
+                                    <button class="save-btn" onclick="updateConfig('kalshiEmail')">Save</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="kalshiPassword">Kalshi Password</label>
+                                <div class="input-group">
+                                    <input type="password" id="kalshiPassword" placeholder="Enter Password">
+                                    <button class="save-btn" onclick="updateConfig('kalshiPassword')">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profit Thresholds -->
+                    <div class="status-card">
+                        <h3>💰 Profit Thresholds (%)</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label for="minProfitPercentage">Global Min Profit %</label>
+                                <div class="input-group">
+                                    <input type="number" id="minProfitPercentage" step="0.1" placeholder="0.0">
+                                    <button class="save-btn" onclick="updateConfig('minProfitPercentage')">Save</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="minCryptoProfitPercentage">Crypto Min Profit %</label>
+                                <div class="input-group">
+                                    <input type="number" id="minCryptoProfitPercentage" step="0.1" placeholder="0.5">
+                                    <button class="save-btn"
+                                        onclick="updateConfig('minCryptoProfitPercentage')">Save</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="minSportsProfitPercentage">Sports Min Profit %</label>
+                                <div class="input-group">
+                                    <input type="number" id="minSportsProfitPercentage" step="0.1" placeholder="1.5">
+                                    <button class="save-btn"
+                                        onclick="updateConfig('minSportsProfitPercentage')">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cache & Timers -->
+                    <div class="status-card">
+                        <h3>⏱️ Cache & Timers (Seconds)</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label for="cryptoCacheDuration">Crypto Cache Duration</label>
+                                <div class="input-group">
+                                    <input type="number" id="cryptoCacheDuration" min="10" placeholder="30">
+                                    <button class="save-btn" onclick="updateConfig('cryptoCacheDuration')">Save</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="sportsCacheDuration">Sports Cache Duration</label>
+                                <div class="input-group">
+                                    <input type="number" id="sportsCacheDuration" min="30" placeholder="60">
+                                    <button class="save-btn" onclick="updateConfig('sportsCacheDuration')">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scan Lists -->
+                    <div class="status-card" style="grid-column: 1 / -1;">
+                        <h3>📋 Monitoring Lists</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label for="cryptoCurrencies">Target Cryptocurrencies (comma separated)</label>
+                                <div class="input-group" style="flex-direction: column; align-items: stretch;">
+                                    <textarea id="cryptoCurrencies" rows="3"
+                                        placeholder="bitcoin, ethereum, solana..."></textarea>
+                                    <button class="save-btn" style="width: 100%; margin-top: 5px;"
+                                        onclick="updateConfig('cryptoCurrencies')">Save List</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="sports">Target Sports (comma separated)</label>
+                                <div class="input-group" style="flex-direction: column; align-items: stretch;">
+                                    <textarea id="sports" rows="4"
+                                        placeholder="soccer_epl, basketball_nba..."></textarea>
+                                    <button class="save-btn" style="width: 100%; margin-top: 5px;"
+                                        onclick="updateConfig('sports')">Save List</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Market Config -->
+                    <div class="status-card">
+                        <h3>🌍 Market Settings</h3>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label for="regions">Regions (us, uk, eu, au)</label>
+                                <div class="input-group">
+                                    <input type="text" id="regions" placeholder="us,uk,eu,au">
+                                    <button class="save-btn" onclick="updateConfig('regions')">Save</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="markets">Markets (h2h, spreads, totals)</label>
+                                <div class="input-group">
+                                    <input type="text" id="markets" placeholder="h2h,spreads">
+                                    <button class="save-btn" onclick="updateConfig('markets')">Save</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <footer class="footer">
+                        <p>⚠️ <strong>Disclaimer:</strong> This tool is for educational purposes only. Always verify
+                            odds and do
+                            your own research before placing any bets. Arbitrage betting may be against the terms of
+                            service of some
+                            bookmakers.</p>
+                        <p class="footer-note">Last updated: <span id="lastUpdate">Never</span></p>
+                    </footer>
+                </div>
+
+                <script src="js/config-updater.js"></script>
+                <script src="js/app.js"></script>
+                <script src="js/betting.js"></script>
+</body>
+
+</html>
